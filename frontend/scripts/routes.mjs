@@ -24,6 +24,8 @@ export const routes = [
   "/supply-chain-orchestration",
   "/industrial-building-automation",
   "/bfsi-technology-solutions",
+  "/gcc-offering",
+  "/health-tech",
   "/blogs",
   "/blogs/pdf-analyzer",
   "/blogs/ai-productivity-challenge",
