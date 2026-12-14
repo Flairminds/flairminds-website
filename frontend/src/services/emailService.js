@@ -131,6 +131,48 @@ export const sendCareerEmail = async (formData) => {
 };
 
 /**
+ * Send GCC Offering enquiry to hr@flairminds.com
+ * Uses the HR (career) EmailJS template until a dedicated GCC template exists
+ * (set VITE_EMAILJS_GCC_TEMPLATE_ID to switch; then params below can be renamed).
+ * @param {Object} formData - { name, email, company, industry, message }
+ * @returns {Promise<{success: boolean, message: string}>}
+ */
+export const sendGccEmail = async (formData) => {
+    const templateId = import.meta.env.VITE_EMAILJS_GCC_TEMPLATE_ID || EMAILJS_CONFIG.careerTemplateId;
+    try {
+        if (!EMAILJS_CONFIG.serviceId || !templateId) {
+            console.error('[EmailJS] GCC email configuration missing');
+            return { success: false, message: 'Email configuration error. Please try again later.' };
+        }
+
+        await emailjs.send(EMAILJS_CONFIG.serviceId, templateId, {
+            from_name: formData.name,
+            from_email: formData.email,
+            contact_number: 'N/A',
+            position: `GCC Offering enquiry - ${formData.industry}`,
+            experience: formData.company || '-',
+            resume_link: '-',
+            cover_letter: formData.message || 'No message provided',
+            // Fields for a dedicated GCC template
+            company: formData.company || '-',
+            industry: formData.industry,
+            message: formData.message || 'No message provided',
+        });
+
+        return {
+            success: true,
+            message: 'Thanks! Your enquiry has been sent. We will get back to you soon.',
+        };
+    } catch (error) {
+        console.error('[EmailJS] Failed to send GCC email:', error);
+        return {
+            success: false,
+            message: 'Failed to send enquiry. Please try again or email us at hr@flairminds.com',
+        };
+    }
+};
+
+/**
  * Generic email sending function for custom use cases
  * @param {string} templateId - EmailJS template ID
  * @param {Object} templateParams - Template parameters
@@ -170,5 +212,6 @@ export default {
     initEmailJS,
     sendContactEmail,
     sendCareerEmail,
+    sendGccEmail,
     sendCustomEmail,
 };

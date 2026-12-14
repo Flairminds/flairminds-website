@@ -44,6 +44,8 @@ const LsaseCaseStudy = lazy(() => import('./pages/lsaseCaseStudy/LsaseCaseStudy'
 const SupplyChainCaseStudy = lazy(() => import('./pages/supplyChainCaseStudy/SupplyChainCaseStudy'));
 const IndustrialBuildingAutomation = lazy(() => import('./pages/industrialBuildingAutomation/IndustrialBuildingAutomation'));
 const BfsiIndustry = lazy(() => import('./pages/bfsiIndustry/BfsiIndustry'));
+const ComingSoon = lazy(() => import('./pages/comingSoon/ComingSoon'));
+const GccOffering = lazy(() => import('./pages/gccOffering/GccOffering'));
 
 
 // Service Pages
@@ -126,6 +128,8 @@ function App() {
               <Route exact path='/supply-chain-orchestration' element={<SupplyChainCaseStudy />} />
               <Route exact path='/industrial-building-automation' element={<IndustrialBuildingAutomation />} />
               <Route exact path='/bfsi-technology-solutions' element={<BfsiIndustry />} />
+              <Route exact path='/gcc-offering' element={<GccOffering />} />
+              <Route exact path='/health-tech' element={<ComingSoon title="Health Tech" />} />
 
               <Route exact path='/blogs' element={<Blogs />} />
               <Route exact path='/blogs/*' element={<BlogsLayout />} />

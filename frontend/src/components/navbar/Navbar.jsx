@@ -12,14 +12,13 @@ const Navbar = React.memo(({ scrolled }) => {
   const navigate = useNavigate();
 
   // Detect light background pages
-  const isLightBg = ['/blogs', '/store', '/contact', '/supply-chain-orchestration', '/industrial-building-automation', '/bfsi-technology-solutions'].includes(location.pathname) || location.pathname.startsWith('/case-study') || location.pathname.startsWith('/services') || ['/blogs/analytics-to-ai', '/blogs/frontend-bugs-hard-to-debug'].includes(location.pathname);
+  const isLightBg = ['/blogs', '/store', '/contact', '/supply-chain-orchestration', '/industrial-building-automation', '/bfsi-technology-solutions', '/gcc-offering', '/health-tech'].includes(location.pathname) || location.pathname.startsWith('/case-study') || location.pathname.startsWith('/services') || ['/blogs/analytics-to-ai', '/blogs/frontend-bugs-hard-to-debug'].includes(location.pathname);
 
   useEffect(() => {
     setUser(document.cookie.includes("auth=true"));
   }, []);
 
   const navLinks = [
-    { name: "Home", activePath: "/" },
     { name: "About", activePath: "/about" },
     {
       name: "Services",
@@ -35,21 +34,29 @@ const Navbar = React.memo(({ scrolled }) => {
         { name: "AI-Powered Tech Stack", path: "/services/ai-tech-stack" },
       ]
     },
-    { name: "Case Studies", activePath: "/case-study" },
+    { name: "GCC Offering", activePath: "/gcc-offering" },
     {
       name: "Industries",
       activePath: "/industries",
       hasDropdown: true,
       dropdownItems: [
         { name: "Supply Chain", path: "/supply-chain-orchestration" },
-        { name: "Industrial & Building Automation", path: "/industrial-building-automation" },
         { name: "BFSI", path: "/bfsi-technology-solutions" },
+        { name: "Health Tech", path: "/health-tech" },
+        { name: "Industrial Automation", path: "/industrial-building-automation" },
       ]
     },
-    { name: "Solutions", activePath: "/store" },
-    { name: "Blogs", activePath: "/blogs" },
+    {
+      name: "Resources",
+      hasDropdown: true,
+      dropdownItems: [
+        { name: "Blogs", path: "/blogs" },
+        { name: "Case Studies", path: "/case-study" },
+        { name: "Solutions", path: "/store" },
+      ]
+    },
+    { name: "Contact Us", activePath: "/contact" },
     { name: "Careers", activePath: "/careers" },
-    { name: "Contact", activePath: "/contact" },
   ];
 
   const handleNavLinkClick = useCallback((path) => {
@@ -60,8 +67,8 @@ const Navbar = React.memo(({ scrolled }) => {
   const isLinkActive = useCallback((link) => {
     if (location.pathname === link.activePath) return true;
     if (link.hasDropdown) {
-      if (link.dropdownItems.some((item) => location.pathname === item.path)) return true;
-      if (link.activePath && location.pathname.startsWith(link.activePath)) return true;
+      if (link.dropdownItems.some((item) => location.pathname === item.path || (item.path !== "/" && location.pathname.startsWith(item.path + "/")))) return true;
+      if (link.activePath &&location.pathname.startsWith(link.activePath)) return true;
     }
     return false;
   }, [location.pathname]);
