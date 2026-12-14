@@ -2,7 +2,6 @@ import "./App.css";
 import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { useEffect, Suspense, lazy } from "react";
 import Preloader from "./components/preloader/Preloader";
-
 import TrackPageView from "./analytics/TrackPageView";
 
 // Layouts
