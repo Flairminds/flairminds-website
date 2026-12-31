@@ -15,6 +15,11 @@ const Navbar = React.memo(({ scrolled }) => {
   const isLightBg = true;
 
   useEffect(() => {
+    setActiveNavbar(false);
+    setOpenDropdown(null);
+  }, [location.pathname]);
+
+  useEffect(() => {
     setUser(document.cookie.includes("auth=true"));
   }, []);
 
@@ -64,6 +69,12 @@ const Navbar = React.memo(({ scrolled }) => {
     navigate(path);
   }, [navigate]);
 
+  const openBooking = useCallback(() => {
+    setActiveNavbar(false);
+    setOpenDropdown(null);
+    window.dispatchEvent(new Event("fm:open-booking"));
+  }, []);
+
   const isLinkActive = useCallback((link) => {
     if (location.pathname === link.activePath) return true;
     if (link.hasDropdown) {
@@ -99,6 +110,11 @@ const Navbar = React.memo(({ scrolled }) => {
                   handleNavLinkClick(link.activePath);
                 }
               }}
+              tabIndex={0}
+              role={link.hasDropdown ? "button" : "link"}
+              aria-haspopup={link.hasDropdown ? "true" : undefined}
+              aria-expanded={link.hasDropdown ? openDropdown === link.name : undefined}
+              onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.currentTarget.click(); } else if (e.key === "Escape") setOpenDropdown(null); }}
               onMouseEnter={() => link.hasDropdown && setOpenDropdown(link.name)}
               onMouseLeave={() => link.hasDropdown && setOpenDropdown(null)}
             >
@@ -109,6 +125,9 @@ const Navbar = React.memo(({ scrolled }) => {
                     <li
                       key={i}
                       className={navbarStyles.dropdownItem}
+                      tabIndex={0}
+                      role="link"
+                      onKeyDown={(e) => { if (e.key === "Enter") { e.stopPropagation(); e.currentTarget.click(); } }}
                       onClick={(e) => {
                         e.stopPropagation();
                         handleNavLinkClick(item.path);
@@ -132,7 +151,7 @@ const Navbar = React.memo(({ scrolled }) => {
           )}
         </ul>
 
-        <button type="button" className={navbarStyles.ctaBtn} onClick={() => (location.pathname === '/' ? window.dispatchEvent(new Event('fm:open-booking')) : handleNavLinkClick('/contact'))}>
+        <button type="button" className={navbarStyles.ctaBtn} onClick={openBooking}>
           Book a free consultation
         </button>
 
@@ -148,11 +167,15 @@ const Navbar = React.memo(({ scrolled }) => {
 
         {/* Hamburger Menu */}
         <div className={navbarStyles.mobileToggle}>
-          {activeNavbar ? (
-            <RxCross2 className={navbarStyles.menuIcon} onClick={() => setActiveNavbar(false)} />
-          ) : (
-            <RxHamburgerMenu className={navbarStyles.menuIcon} onClick={() => setActiveNavbar(true)} />
-          )}
+          <button
+            type="button"
+            aria-label={activeNavbar ? "Close menu" : "Open menu"}
+            aria-expanded={activeNavbar}
+            onClick={() => setActiveNavbar((v) => !v)}
+            style={{ background: "none", border: 0, padding: 0, color: "inherit", cursor: "pointer", display: "flex" }}
+          >
+            {activeNavbar ? <RxCross2 className={navbarStyles.menuIcon} /> : <RxHamburgerMenu className={navbarStyles.menuIcon} />}
+          </button>
         </div>
       </div>
 
@@ -195,6 +218,7 @@ const Navbar = React.memo(({ scrolled }) => {
           {user && (
             <li onClick={() => handleNavLinkClick("/dashboard")}>Dashboard</li>
           )}
+          <li onClick={openBooking} style={{ color: "#b9ed5e" }}>Book a free consultation</li>
         </ul>
       </div>
     </nav>
