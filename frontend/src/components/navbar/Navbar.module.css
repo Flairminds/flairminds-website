@@ -385,3 +385,7 @@
 
 @media (max-width: 1100px) { .ctaBtn { display: none; } .navLinks { margin-left: auto; } }
 @media (max-width: 900px) { .lightBg .navbarContainer { padding-left: 4px; } .mobileToggle { margin-left: auto; } }
+
+/* invisible bridge so the dropdown doesn't close while the pointer crosses the gap */
+.dropdownMenu::before { content: ''; position: absolute; left: 0; right: 0; top: -1.4rem; height: 1.4rem; }
+.navItem:focus-visible, .dropdownItem:focus-visible { outline: 2px solid #005ba1; outline-offset: 2px; }
