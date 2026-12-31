@@ -1,7 +1,6 @@
 /* eslint-disable react/prop-types */
 import { useEffect, useRef, useState } from "react"
 import { Link } from "react-router-dom"
-import BookingModal from "../../components/bookingModal/BookingModal"
 import "./fmhome.css"
 
 import messung from "../../assets/clients-logo/messung.jpg"
@@ -216,7 +215,6 @@ const Home = () => {
   useReveal(root)
   return (
     <div className="fmhome" ref={root}>
-      <BookingModal />
       <HeroVideo />
 
       <section className="logos" aria-label="Trusted by">

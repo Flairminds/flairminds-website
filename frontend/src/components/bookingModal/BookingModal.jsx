@@ -42,8 +42,9 @@ const BookingModal = () => {
     window.addEventListener(OPEN_EVENT, onOpen);
     let t = null;
     const onVisible = () => { if (!document.hidden) { document.removeEventListener("visibilitychange", onVisible); show(); } };
-    if (AUTO_OPEN_AFTER_MS > 0 && !booked.current) {
+    if (AUTO_OPEN_AFTER_MS > 0 && !booked.current && window.location.pathname === "/") {
       t = setTimeout(() => {
+        if (window.location.pathname !== "/") return; // auto pop-up is for the home page only
         // if the tab is in the background, wait until the visitor comes back to it
         if (document.hidden) document.addEventListener("visibilitychange", onVisible); else show();
       }, AUTO_OPEN_AFTER_MS);
@@ -82,7 +83,7 @@ const BookingModal = () => {
     setBusy(true);
     const res = await sendContactEmail({
       name, email, phone,
-      message: `[Home page: Book a free 30-min consultation]\nCompany: ${company || "-"}\n\n${message}`,
+      message: `[Book a free 30-min consultation - from ${window.location.pathname}]\nCompany: ${company || "-"}\n\n${message}`,
     });
     setBusy(false);
     if (!res.success) { setError("Something went wrong. Please try again, or email hr@flairminds.com."); return; }
