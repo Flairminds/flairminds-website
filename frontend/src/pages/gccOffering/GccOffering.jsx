@@ -171,7 +171,7 @@ const ModelsSlider = () => {
 
 const GccOffering = () => {
   const [tab, setTab] = useState("sc");
-  const [note, setNote] = useState({ text: "Opens your email app with the details filled in, addressed to hr@flairminds.com.", err: false, ok: false });
+  const [note, setNote] = useState({ text: "We'll review your enquiry and get back to you shortly.", err: false, ok: false });
   const [sending, setSending] = useState(false);
   const ind = INDUSTRIES[tab];
 
