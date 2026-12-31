@@ -1,323 +1,294 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import styles from './CareersPage.module.css';
-import heroBg from '../../assets/careers_hero_bg.png';
-import { FaGraduationCap, FaRocket, FaUsers, FaLightbulb, FaTerminal, FaCode, FaMicrochip, FaGlobe, FaAccessibleIcon, FaAnchor, FaTimes, FaSpinner, FaShare, FaEdit, FaDesktop } from 'react-icons/fa';
-import { fetchJobOpenings } from '../../services/googleSheetsService';
 
-// Culture icons
-import youngDynamicIcon from '../../assets/culture_young_dynamic.png';
-import growthIcon from '../../assets/culture_growth.png';
-import prideWorkIcon from '../../assets/culture_pride_work.png';
-import improvementIcon from '../../assets/culture_improvement.png';
-import visionariesIcon from '../../assets/visionaries_icon.png';
+const HR_EMAIL = 'hr@flairminds.com';
+
+const ROLES = [
+    {
+        id: 'bd',
+        tag: 'Growth team',
+        title: 'Business Development',
+        summary: 'Find and open conversations with enterprise buyers who need software, AI and cloud engineering.',
+        todo: [
+            'Research target companies and the people who decide',
+            'Reach out on LinkedIn and email',
+            'Qualify leads and set up discovery calls with our engineers',
+            'Keep the pipeline up to date',
+        ],
+        looksFor: [
+            'Clear written and spoken English',
+            'Curiosity about technology services',
+            'Self-driven and comfortable working to targets',
+        ],
+    },
+    {
+        id: 'sales',
+        tag: 'Growth team',
+        title: 'Sales',
+        summary: 'Lead discovery conversations, shape proposals with our delivery team and close new business.',
+        todo: [
+            'Understand client needs in discovery calls',
+            'Prepare proposals with our engineers',
+            'Negotiate and close deals',
+            'Build long-term client relationships',
+        ],
+        looksFor: [
+            'Experience selling services or technology solutions',
+            'A record of meeting targets',
+            'Strong communication and follow-through',
+        ],
+    },
+    {
+        id: 'hr',
+        tag: 'Internship · People team',
+        intern: true,
+        title: 'HR Recruitment Intern',
+        summary: 'Support hiring end to end: sourcing, screening and interview coordination.',
+        todo: [
+            'Source candidates on LinkedIn and job portals',
+            'Screen resumes and schedule interviews',
+            'Coordinate with hiring managers',
+            'Maintain the candidate tracker',
+        ],
+        looksFor: [
+            'Studying or recently completed a degree in HR or a related field',
+            'Good communication and organisation',
+            'Eager to learn the full hiring cycle',
+        ],
+    },
+];
+
+const WHY = [
+    ['Young and dynamic', 'A fast-moving team where your ideas get heard.'],
+    ['Endless growth', 'Skill enhancement and career advancement at every level.'],
+    ['Global impact', 'Projects that reach users and clients worldwide.'],
+    ['Innovation first', 'Work alongside teams building with cutting-edge technology.'],
+    ['Inclusive culture', 'A diverse environment that values creativity and collaboration.'],
+    ['Visionary leadership', 'Leaders who care about quality and about your growth.'],
+];
+
+const STEPS = [
+    ['Email us', `Send your resume and cover letter, with your name, to ${HR_EMAIL}.`],
+    ['We review', 'Our team reads every application.'],
+    ['Let’s talk', 'If there’s a fit, we’ll reach out to set up a conversation.'],
+];
+
+const JOB_LD = {
+    '@context': 'https://schema.org',
+    '@graph': ROLES.map((r) => ({
+        '@type': 'JobPosting',
+        title: r.title,
+        description: r.summary,
+        hiringOrganization: {
+            '@type': 'Organization',
+            name: 'FlairMinds Software Pvt. Ltd.',
+            sameAs: 'https://www.flairminds.com/',
+        },
+        jobLocation: {
+            '@type': 'Place',
+            address: {
+                '@type': 'PostalAddress',
+                addressLocality: 'Pune',
+                addressRegion: 'Maharashtra',
+                addressCountry: 'IN',
+            },
+        },
+        datePosted: '2026-12-30',
+        employmentType: r.intern ? 'INTERN' : 'FULL_TIME',
+    })),
+};
+
+// Hero illustration data: [left x, width, top y, body, skin, hair]
+const PEOPLE = [
+    [725, 150, 310, '#005BA1', '#F1C9A5', '#2B1B12'],
+    [880, 160, 260, '#B9ED5E', '#C68E64', '#1B1B1B'],
+    [1055, 150, 295, '#0F3A68', '#8D5A3B', '#0F172A'],
+    [1210, 160, 250, '#1C86D1', '#F4D3B5', '#7A4A21'],
+    [1375, 150, 305, '#004A86', '#D9A47C', '#222'],
+];
+const CARDS = ['translate(720 150) rotate(-6)', 'translate(1010 70) rotate(4)', 'translate(1330 130) rotate(7)'];
+
+const HeroArt = () => (
+    <svg className={styles.heroArt} viewBox="680 0 920 560" preserveAspectRatio="xMaxYMax meet" aria-hidden="true" focusable="false">
+        <defs>
+            <filter id="careersSh" x="-20%" y="-20%" width="140%" height="150%">
+                <feDropShadow dx="0" dy="14" stdDeviation="14" floodColor="#001a33" floodOpacity=".5" />
+            </filter>
+            <radialGradient id="careersGl" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stopColor="#005BA1" stopOpacity=".7" />
+                <stop offset="1" stopColor="#005BA1" stopOpacity="0" />
+            </radialGradient>
+        </defs>
+        <circle cx="1150" cy="300" r="380" fill="url(#careersGl)" />
+        <circle cx="1150" cy="330" r="250" fill="none" stroke="#fff" strokeOpacity=".14" strokeWidth="2" />
+        <circle cx="1150" cy="330" r="340" fill="none" stroke="#fff" strokeOpacity=".08" strokeWidth="2" />
+        <g fill="#fff" fillOpacity=".08">
+            <circle cx="700" cy="120" r="5" />
+            <circle cx="1500" cy="90" r="6" />
+            <circle cx="1540" cy="260" r="4" />
+            <circle cx="640" cy="330" r="4" />
+        </g>
+        {PEOPLE.map(([x, w, top, body, skin, hair]) => {
+            const cx = x + w / 2;
+            const r = w * 0.2;
+            const cy = top - Math.round(r * 0.8);
+            const neck = w * 0.14;
+            return (
+                <g key={x}>
+                    <path d={`M${x} 560 V${top + w * 0.35} Q${x} ${top} ${cx} ${top} Q${x + w} ${top} ${x + w} ${top + w * 0.35} V560Z`} fill={body} />
+                    <rect x={cx - neck / 2} y={top - 8} width={neck} height="16" rx="6" fill={skin} />
+                    <circle cx={cx} cy={cy} r={r} fill={skin} />
+                    <path d={`M${cx - r} ${cy} A${r} ${r} 0 0 1 ${cx + r} ${cy} Q${cx} ${cy - r * 0.55} ${cx - r} ${cy}Z`} fill={hair} />
+                </g>
+            );
+        })}
+        {CARDS.map((t) => (
+            <g key={t} transform={t}>
+                <rect width="200" height="130" rx="16" fill="#0B2545" stroke="#2F6FAF" strokeOpacity=".7" filter="url(#careersSh)" />
+                <circle cx="40" cy="42" r="20" fill="#16406F" />
+                <circle cx="40" cy="36" r="8" fill="#7CC4F5" />
+                <path d="M24 58a16 12 0 0 1 32 0Z" fill="#7CC4F5" />
+                <rect x="72" y="28" width="96" height="9" rx="4.5" fill="#E2E8F0" />
+                <rect x="72" y="46" width="64" height="7" rx="3.5" fill="#4A78A8" />
+                <rect x="20" y="84" width="150" height="7" rx="3.5" fill="#1D4A7C" />
+                <rect x="20" y="100" width="110" height="7" rx="3.5" fill="#1D4A7C" />
+                <circle cx="172" cy="104" r="15" fill="#B9ED5E" />
+                <path d="M165 104l5 5 9-10" stroke="#0F172A" strokeWidth="3" fill="none" strokeLinecap="round" strokeLinejoin="round" />
+            </g>
+        ))}
+        <g filter="url(#careersSh)">
+            <rect x="1190" y="250" width="190" height="64" rx="32" fill="#B9ED5E" />
+            <text x="1285" y="291" textAnchor="middle" fontFamily="Space Grotesk,Poppins,sans-serif" fontWeight="700" fontSize="26" fill="#0F172A">We're hiring</text>
+        </g>
+        <g filter="url(#careersSh)">
+            <path d="M880 258h120a18 18 0 0 1 18 18v46a18 18 0 0 1-18 18h-70l-26 22v-22h-24a18 18 0 0 1-18-18v-46a18 18 0 0 1 18-18z" fill="#0B2545" stroke="#2F6FAF" />
+            <circle cx="905" cy="299" r="6" fill="#7CC4F5" />
+            <circle cx="935" cy="299" r="6" fill="#7CC4F5" />
+            <circle cx="965" cy="299" r="6" fill="#B9ED5E" />
+        </g>
+        <g filter="url(#careersSh)" transform="translate(1440 330)">
+            <circle r="46" fill="#0B2545" stroke="#B9ED5E" strokeWidth="3" />
+            <circle cx="-4" cy="-4" r="22" fill="none" stroke="#B9ED5E" strokeWidth="8" />
+            <path d="M12 12l20 20" stroke="#B9ED5E" strokeWidth="9" strokeLinecap="round" />
+        </g>
+    </svg>
+);
+
+const mailtoFor = (title) => {
+    const subject = `Application: ${title} - [Your Name]`;
+    const body = `Hi FlairMinds HR team,
+
+I would like to apply for the ${title} position.
+
+Name: 
+Phone: 
+
+My resume and cover letter are attached.
+
+Thank you.`;
+    return `mailto:${HR_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+};
 
 const CareersPage = () => {
-    // Job openings state
-    const [openRoles, setOpenRoles] = useState([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState(null);
+    const [copied, setCopied] = useState(false);
 
-    // Fetch jobs from Google Sheets on mount
-    useEffect(() => {
-        const loadJobs = async () => {
-            setLoading(true);
-            const result = await fetchJobOpenings();
-
-            if (result.success) {
-                setOpenRoles(result.data);
-                setError(null);
-            } else {
-                setError(result.message);
-            }
-
-            setLoading(false);
-        };
-
-        loadJobs();
-    }, []);
-
-
-    // Handle apply button click - opens Google Form
-    const handleApplyClick = (formLink) => {
-        if (formLink) {
-            window.open(formLink, '_blank', 'noopener,noreferrer');
-        }
+    const copyEmail = async () => {
+        try {
+            await navigator.clipboard.writeText(HR_EMAIL);
+            setCopied(true);
+            setTimeout(() => setCopied(false), 2000);
+        } catch { /* clipboard unavailable: the address is visible anyway */ }
     };
-
-    const culturePillars = [
-        { icon: youngDynamicIcon, title: "Young and Dynamic", code: "GEN_ALPHA" },
-        { icon: growthIcon, title: "Endless Growth Opportunities", code: "EXP_SCALE" },
-        { icon: prideWorkIcon, title: "Pride in Your Work", code: "CRAFT_EX" },
-        { icon: improvementIcon, title: "Continuous Improvement", code: "ITERATE_++" },
-        { icon: visionariesIcon, title: "Visionary Leadership", code: "VISION_2030" }
-    ];
-
-    const benefits = [
-        {
-            icon: <FaRocket />,
-            title: "Innovation First",
-            description: "Work on cutting-edge technologies that shape tomorrow's digital landscape.",
-            tag: "TECH_STACK:MODERN"
-        },
-        {
-            icon: <FaGraduationCap />,
-            title: "Continuous Learning",
-            description: "We offer opportunities for skill enhancement and career advancement at every level.",
-            tag: "SKILL_UPGRADE:AUTO"
-        },
-        {
-            icon: <FaUsers />,
-            title: "Inclusive Culture",
-            description: "Join a diverse environment that values creativity, collaboration, and excellence.",
-            tag: "ENV:COLLAB"
-        },
-        {
-            icon: <FaLightbulb />,
-            title: "Empowered Success",
-            description: "Whether you're a seasoned expert or just starting, we empower your growth.",
-            tag: "IMPACT:HIGH"
-        },
-        {
-            icon: <FaGlobe />,
-            title: "Global Impact",
-            description: "Work on projects that transcend borders and impact users worldwide.",
-            tag: "SCALE:GLOBAL"
-        }
-    ];
-
-
 
     return (
         <div className={styles.careersPage}>
-            {/* Mission Briefing Hero */}
-            <section className={styles.heroSection}>
-                <div className={styles.scanline}></div>
-                <div className={styles.heroOverlay}></div>
-                <div className={styles.heroContent}>
-                    <div className={styles.systemStatus}>
-                        <span className={styles.statusDot}></span> SYSTEM_READY // TALENT_ACQUISITION_ACTIVE
-                    </div>
-                    <h1 className={styles.heroTitle}>
-                        Design the Future <span className={styles.highlight}>with Code</span>
-                    </h1>
-                    <p className={styles.heroSubtitle}>
-                        Join the FlairMinds Mission Control. We're looking for architects, builders,
-                        and dreamers to engineer the next generation of AI-driven solutions.
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(JOB_LD) }} />
+
+            <section className={styles.hero}>
+                <HeroArt />
+                <div className={styles.container}>
+                    <p className={styles.eyebrow}>Careers</p>
+                    <h1>Join the team behind our <em>growth</em>.</h1>
+                    <p className={styles.heroLead}>
+                        We&#8217;re hiring in Business Development, Sales and HR recruitment. Work with a young,
+                        dynamic team on AI, cloud and software projects for clients around the world.
                     </p>
-                    <div className={styles.actionRow}>
-                        <div className={styles.terminalPrompt}>
-                            <FaTerminal /> <span className={styles.typing}>npm run join-flairminds</span>
-                        </div>
-                        <button className={styles.ctaButton} onClick={() => document.getElementById('open-roles').scrollIntoView({ behavior: 'smooth' })}>
-                            INITIATE_APPLICATION
-                        </button>
+                    <div className={styles.cta}>
+                        <a className={styles.btn} href="#roles">See open positions</a>
+                        <a className={`${styles.btn} ${styles.btnGhost}`} href="#apply">Apply now</a>
                     </div>
                 </div>
             </section>
 
-            {/* Mission Ops (Open Roles) */}
-            <section id="open-roles" className={styles.rolesSection}>
-                <div className={styles.container}>
-                    <div className={styles.headerGroup}>
-                        <span className={styles.subTag}>// ACTIVE_MISSIONS</span>
-                        <h2 className={styles.sectionTitle}>Choose Your Campaign</h2>
+            <div className={`${styles.container} ${styles.main}`}>
+                <div>
+                    <div className={styles.secH} id="roles">
+                        <p className={styles.eyebrow}>Open positions</p>
+                        <h2>Roles we&#8217;re hiring for</h2>
+                        <p>Pick the role that fits you, then email your resume and cover letter to our HR team.</p>
                     </div>
-
-                    {/* Loading State */}
-                    {loading && (
-                        <div className={styles.loadingContainer}>
-                            <FaSpinner className={styles.spinner} />
-                            <p>Loading job openings...</p>
-                        </div>
-                    )}
-
-                    {/* Error State */}
-                    {error && !loading && (
-                        <div className={styles.errorContainer}>
-                            <p className={styles.errorMessage}>
-                                <span className={styles.terminalIcon}>
-                                    <span style={{ marginTop: '0.15rem' }}>
-                                        <FaTerminal size={12} />
-                                    </span> No Job Openings Currently
-                                </span>
-                            </p>
-                        </div>
-                    )}
-
-                    {/* Roles Grid */}
-                    {!loading && (
-                        <div className={styles.rolesGrid}>
-                            {openRoles.map((role, index) => (
-                                <div key={index} className={styles.roleCard}>
-                                    <div className={styles.roleHeader}>
-                                        <span className={styles.missionId}>MIS_ID: {role.id}</span>
-                                        <span className={`${styles.statusBadge} ${role.status === 'OPS_URGENT' ? styles.urgent : ''}`}>
-                                            {role.status}
-                                        </span>
-                                    </div>
-
-                                    <div className={styles.roleContent}>
-                                        {/* Left Side - Job Info & Button */}
-                                        <div className={styles.roleLeft}>
-                                            <div className={styles.roleInfo}>
-                                                <h3 className={styles.roleTitle}>{role.title}</h3>
-                                                <div className={styles.roleMeta}>
-                                                    <span className={styles.roleItem}><FaDesktop /> {role.department}</span>
-                                                    <span className={styles.roleItem}><FaGlobe /> {role.location}</span>
-                                                    <span className={styles.roleItem}><FaAnchor /> {role.experience}</span>
-                                                </div>
-                                            </div>
-                                            {role.formLink ?
-                                                <button
-                                                    className={styles.applyButton}
-                                                    onClick={() => handleApplyClick(role.formLink)}
-                                                >
-                                                    ACCESS_MISSION
-                                                    <span style={{ marginLeft: '0.5rem' }}><FaLightbulb /></span>
-                                                </button> :
-                                                <span>
-                                                    <span style={{ color: 'rgba(255, 255, 255, 0.6)' }}>
-                                                        Share your profile at
-                                                    </span>
-                                                    <> hr@flairminds.com</>
-                                                </span>}
-                                        </div>
-
-                                        {/* Right Side - Description */}
-                                        <div className={styles.roleRight}>
-                                            {role.description && (
-                                                <div className={styles.descriptionList}>
-                                                    {role.description.split('|').filter(line => line.trim()).map((line, idx) => (
-                                                        <div key={idx} className={styles.descriptionItem}>
-                                                            <span className={styles.terminalIcon}>
-                                                                <FaTerminal size={12} />
-                                                            </span>
-                                                            <span>{line.trim()}</span>
-                                                        </div>
-                                                    ))}
-                                                </div>
-                                            )}
-                                        </div>
-                                    </div>
-
-                                    <div className={styles.roleFooter}>
-                                        <div className={styles.dataBar}></div>
+                    <div className={styles.roles}>
+                        {ROLES.map((role) => (
+                            <article className={styles.role} key={role.id} id={`r-${role.id}`}>
+                                <div className={styles.roleTop}>
+                                    <div>
+                                        <span className={`${styles.tag} ${role.intern ? styles.tagIntern : ''}`}>{role.tag}</span>
+                                        <h3>{role.title}</h3>
                                     </div>
                                 </div>
-                            ))}
-                        </div>
-                    )}
-                    {/* <div className={styles.noRoleNotice}>
-                        <span>
-                            <span className={styles.terminalIcon}>{">"}</span> NO_MATCHING_MISSION?
-                        </span>
-                        <button className={styles.applyButton} onClick={() => handleApplyClick('https://forms.google.com/your-general-form-link')}>
-                            TRANSMIT_RESUME_TO_COMMAND
-                            <span className={styles.buttonGlow}></span>
-                        </button>
-                    </div> */}
-                </div>
-            </section>
-
-            {/* Technical Manifesto */}
-            <section className={styles.introSection}>
-                <div className={styles.container}>
-                    <div className={styles.manifestoWrapper}>
-                        <div className={styles.manifestoHeader}>
-                            <FaCode className={styles.manifestoIcon} />
-                            <span>ENGINEERING_MANIFESTO.md</span>
-                        </div>
-                        <p className={styles.manifestoText}>
-                            At FlairMinds Software, we foster a culture of growth, innovation, and collaboration.
-                            Join a team of passionate professionals working on cutting-edge technologies that shape
-                            tomorrow's solutions. Whether you're a seasoned expert or just starting, we offer
-                            opportunities for continuous learning, skill enhancement, and career advancement.
-                            Your next big career move starts here.
-                        </p>
-                        <div className={styles.terminalManifest}>
-                            <div className={styles.terminalTop}>
-                                <span className={styles.dot}></span>
-                                <span className={styles.dot}></span>
-                                <span className={styles.dot}></span>
-                            </div>
-                            <div className={styles.terminalBody}>
-                                <div className={styles.commandLine}>
-                                    <span className={styles.prompt}>$</span> {`python3 -c "import json; stats = {'status': 'ONLINE', 'culture': 'ENG_EXCELLENCE', 'stack': ['AI/ML', 'React', 'Python', 'Cloud', 'AI Agents'], 'impact': 'GLOBAL'}; print('[SCAN] Analyzing FlairMinds DNA...\\n' + '\\n'.join([f'[OK] {k.upper()}: {v}' for k, v in stats.items()]) + '\\n\\n' + json.dumps(stats, indent=2))"`}
+                                <p className={styles.roleDesc}>{role.summary}</p>
+                                <div className={styles.roleCols}>
+                                    <div>
+                                        <h4>What you&#8217;ll do</h4>
+                                        <ul>{role.todo.map((t) => <li key={t}>{t}</li>)}</ul>
+                                    </div>
+                                    <div>
+                                        <h4>What we look for</h4>
+                                        <ul>{role.looksFor.map((t) => <li key={t}>{t}</li>)}</ul>
+                                    </div>
                                 </div>
-                                <div className={styles.commandOutput}>
-                                    <pre className={styles.asciiArt}>
-                                        {`[SCAN] Analyzing FlairMinds DNA...
-[OK] STATUS: ONLINE
-[OK] CULTURE: ENG_EXCELLENCE
-[OK] STACK: ['AI/ML', 'React', 'Python', 'Cloud', 'AI Agents']
-[OK] IMPACT: GLOBAL
-
-{
-  "status": "ONLINE",
-  "culture": "ENG_EXCELLENCE",
-  "stack": [
-    "AI/ML",
-    "React",
-    "Python",
-    "Cloud",
-    "AI Agents"
-  ],
-  "impact": "GLOBAL"
-}`}
-                                    </pre>
-                                </div>
-                            </div>
-                        </div>
+                            </article>
+                        ))}
                     </div>
-                </div>
-            </section>
 
-            {/* Crystal Culture Section */}
-            <section className={styles.cultureSection}>
-                <div className={styles.container}>
-                    <div className={styles.headerGroup}>
-                        <span className={styles.subTag}>// INTERNAL_VALUES</span>
-                        <h2 className={styles.sectionTitle}>The FlairMinds DNA</h2>
+                    <div className={styles.secH}>
+                        <p className={styles.eyebrow}>Why FlairMinds</p>
+                        <h2>A place to grow</h2>
                     </div>
-                    <div className={styles.cultureGrid}>
-                        {culturePillars.map((pillar, index) => (
-                            <div key={index} className={styles.cultureCard}>
-                                <div className={styles.crystalEffect}></div>
-                                <div className={styles.cardHeader}>
-                                    <span className={styles.pillarCode}>ID:{pillar.code}</span>
-                                </div>
-                                <div className={styles.cultureIconWrapper}>
-                                    <img src={pillar.icon} alt={pillar.title} className={styles.cultureIconImg} />
-                                </div>
-                                <h3 className={styles.cultureCardTitle}>{pillar.title}</h3>
+                    <div className={styles.why}>
+                        {WHY.map(([title, text], i) => (
+                            <div key={title}>
+                                <i>{String(i + 1).padStart(2, '0')}</i>
+                                <h3>{title}</h3>
+                                <p>{text}</p>
                             </div>
                         ))}
                     </div>
-                </div>
-            </section>
 
-            {/* Tech Perks */}
-            <section className={styles.benefitsSection}>
-                <div className={styles.container}>
-                    <div className={styles.headerGroupCentered}>
-                        <span className={styles.subTag}>// SYSTEM_BENEFITS</span>
-                        <h2 className={styles.sectionTitle}>The Builder's Advantage</h2>
+                    <div className={styles.secH}>
+                        <p className={styles.eyebrow}>How it works</p>
+                        <h2>Applying is simple</h2>
                     </div>
-                    <div className={styles.benefitsGrid}>
-                        {benefits.map((benefit, index) => (
-                            <div key={index} className={styles.benefitCard}>
-                                <div className={styles.benefitHeader}>
-                                    <span className={styles.benefitTag}>{benefit.tag}</span>
-                                    <div className={styles.benefitIcon}>{benefit.icon}</div>
-                                </div>
-                                <h3 className={styles.benefitTitle}>{benefit.title}</h3>
-                                <p className={styles.benefitDescription}>{benefit.description}</p>
-                            </div>
+                    <ol className={styles.steps}>
+                        {STEPS.map(([title, text]) => (
+                            <li key={title}><b>{title}</b>{text}</li>
                         ))}
-                    </div>
+                    </ol>
                 </div>
-            </section>
 
+                <aside className={styles.apply} id="apply" aria-labelledby="apT">
+                    <p className={styles.eyebrow}>Apply now</p>
+                    <h2 id="apT">Send us your application</h2>
+                    <a className={styles.mailLink} href={`mailto:${HR_EMAIL}`}>{HR_EMAIL}</a>
+                    <p className={styles.applyText}>Send your resume and cover letter, along with your name and the role you are applying for, to this email ID.</p>
+                    <div className={styles.applyActions}>
+                        <a className={styles.btn} href={mailtoFor('General application')}>Email your resume &rarr;</a>
+                        <button type="button" className={`${styles.btn} ${styles.btnOutline}`} onClick={copyEmail}>
+                            {copied ? 'Copied!' : 'Copy email address'}
+                        </button>
+                    </div>
+                </aside>
+            </div>
         </div>
     );
 };

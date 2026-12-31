@@ -249,7 +249,7 @@
 }
 
 .mockHealthRow {
-    margin-top: 18px;
+    margin-top: 5px;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 8px;

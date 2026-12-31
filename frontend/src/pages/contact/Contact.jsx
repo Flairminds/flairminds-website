@@ -1,4 +1,3 @@
-import ContactForm from "../../components/contactForm/ContactForm"
 import contactStyles from "./Contact.module.css"
 import { FaWhatsapp, FaEnvelope, FaLinkedin, FaPhone, FaMapMarkerAlt, FaSyncAlt } from 'react-icons/fa'
 
@@ -116,17 +115,6 @@ const Contact = () => {
                 </div>
               ))}
             </div>
-          </div>
-        </div>
-
-        {/* Form Section */}
-        <div className={contactStyles.formSection}>
-          <div className={contactStyles.formHeader}>
-            <span className={contactStyles.subTag}>// INITIATE_PARTNERSHIP</span>
-            <h2 className={contactStyles.formTitle}>Strategic Inquiry</h2>
-          </div>
-          <div className={contactStyles.formWrapper}>
-            <ContactForm />
           </div>
         </div>
       </div>
