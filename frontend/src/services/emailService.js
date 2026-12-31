@@ -2,18 +2,17 @@
  * EmailJS Service Module
  * Common email functionality for the FlairMinds website
  * 
- * Emails from Contact Us page -> sales@flairminds.com
- * Emails from Careers page -> hr@flairminds.com
+ * Emails from Contact Us page -> hr@flairminds.com
+ * Emails from the home page booking form and GCC Offering page -> hr@flairminds.com
  */
 
 import emailjs from '@emailjs/browser';
 
 // EmailJS Configuration from environment variables
 const EMAILJS_CONFIG = {
-    serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_c8u0j56',
-    contactTemplateId: import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID || 'template_00oj8b7',
-    careerTemplateId: import.meta.env.VITE_EMAILJS_CAREER_TEMPLATE_ID || 'template_6na76aj',
-    publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'ZJYs0GjSODwde8Ajd',
+    serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || '',
+    contactTemplateId: import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID || '',
+    publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || '',
 };
 
 /**
@@ -31,7 +30,7 @@ export const initEmailJS = () => {
 };
 
 /**
- * Send contact inquiry email to sales@flairminds.com
+ * Send contact inquiry email to hr@flairminds.com
  * @param {Object} formData - Contact form data
  * @param {string} formData.name - Sender's full name
  * @param {string} formData.email - Sender's email address
@@ -79,6 +78,7 @@ export const sendContactEmail = async (formData) => {
 };
 
 /**
+<<<<<<< Updated upstream
  * Send career/job application email to hr@flairminds.com
  * @param {Object} formData - Career application form data
  * @param {string} formData.name - Applicant's full name
@@ -162,6 +162,40 @@ export const sendCustomEmail = async (templateId, templateParams) => {
         return {
             success: false,
             message: 'Failed to send email.',
+=======
+ * Send GCC Offering enquiry to hr@flairminds.com
+ * Uses the same (sales) EmailJS template as the contact/booking form.
+ * @param {Object} formData - { name, email, company, industry, message }
+ * @returns {Promise<{success: boolean, message: string}>}
+ */
+export const sendGccEmail = async (formData) => {
+    try {
+        if (!EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.contactTemplateId) {
+            console.error('[EmailJS] GCC email configuration missing');
+            return { success: false, message: 'Email configuration error. Please try again later.' };
+        }
+
+        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.contactTemplateId, {
+            from_name: formData.name,
+            from_email: formData.email,
+            contact_number: 'N/A',
+            message: `[GCC Offering enquiry]
+Industry: ${formData.industry || '-'}
+Company: ${formData.company || '-'}
+
+${formData.message || 'No message provided'}`,
+        });
+
+        return {
+            success: true,
+            message: 'Thanks! Your enquiry has been sent. We will get back to you soon.',
+        };
+    } catch (error) {
+        console.error('[EmailJS] Failed to send GCC email:', error);
+        return {
+            success: false,
+            message: 'Failed to send enquiry. Please try again or email us at hr@flairminds.com',
+>>>>>>> Stashed changes
         };
     }
 };
@@ -169,6 +203,10 @@ export const sendCustomEmail = async (templateId, templateParams) => {
 export default {
     initEmailJS,
     sendContactEmail,
+<<<<<<< Updated upstream
     sendCareerEmail,
     sendCustomEmail,
+=======
+    sendGccEmail,
+>>>>>>> Stashed changes
 };

@@ -5,5 +5,4 @@ VITE_APP_GA_MEASUREMENT_ID=G-F601RS5NSN
 # EmailJS Configuration
 VITE_EMAILJS_SERVICE_ID=your_service_id
 VITE_EMAILJS_CONTACT_TEMPLATE_ID=your_contact_template_id
-VITE_EMAILJS_CAREER_TEMPLATE_ID=your_career_template_id
 VITE_EMAILJS_PUBLIC_KEY=your_public_key

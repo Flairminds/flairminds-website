@@ -24,7 +24,7 @@ const GeneralLayout = () => {
   }, []);
 
   return (
-    <div style={{ overflow: 'hidden' }}>
+    <div style={{ overflow: 'clip' }}>
       <div style={{ position: "sticky", top: 0, zIndex: 101 }}>
         <Navbar scrolled={scrolled} />
       </div>

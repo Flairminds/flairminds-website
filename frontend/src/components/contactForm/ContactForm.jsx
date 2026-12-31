@@ -1,9 +1,8 @@
-import React, { useState, useEffect } from 'react'
+import React, { useState } from 'react'
 import contactFormStyles from "./ContactForm.module.css"
 import axios from 'axios'
 import { useDispatch, useSelector } from 'react-redux'
 import { setDemoLink, toggleDemoModal, toggleFeedbackModal, toggleModal } from '../../redux/slices/visitorDetailsModalSlice'
-import { sendContactEmail, initEmailJS } from '../../services/emailService'
 
 const ContactForm = () => {
   const baseUrl = import.meta.env.VITE_API_BASE_URL || '';
@@ -14,20 +13,13 @@ const ContactForm = () => {
   const [invalidEmail, setInvalidEmail] = useState(false)
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState(false)
-  const [emailStatus, setEmailStatus] = useState(null)
   const pathname = window.location.pathname
   const dispatch = useDispatch()
-
-  // Initialize EmailJS on component mount
-  useEffect(() => {
-    initEmailJS();
-  }, []);
 
   const handleInputChange = (e) => {
     e.preventDefault()
     setIncompleteInputs(false)
     setInvalidEmail(false)
-    setEmailStatus(null)
     const { name, value } = e.target
     setVisitorDetails({ ...visitorDetails, [name]: value })
   }
@@ -58,24 +50,7 @@ const ContactForm = () => {
     try {
       setSubmitting(true)
       setError(false)
-      setEmailStatus(null)
-
-      // Send email via EmailJS to sales@flairminds.com
-      const emailResult = await sendContactEmail({
-        name: visitorDetails.name,
-        email: visitorDetails.email,
-        phone: visitorDetails.phone,
-        message: visitorDetails.message,
-        organization: visitorDetails.organization,
-        industry: visitorDetails.industry,
-      });
-
-      if (emailResult.success) {
-        setEmailStatus({ type: 'success', message: emailResult.message });
-      } else {
-        setEmailStatus({ type: 'warning', message: emailResult.message });
-      }
-
+  
       // Also save visitor details to backend API
       // const response = await axios.post(`${baseUrl}/visitors/enter-visitor`, visitorDetails, { headers: { Accept: 'application/json', "Content-Type": "application/json" } })
       // redirectUrl && (window.location.href = redirectUrl)
@@ -94,11 +69,6 @@ const ContactForm = () => {
       {!(pathname === '/contact') && <p className={contactFormStyles.contact_form_heading}>let us know about you</p>}
       {incompleteInputs && <p className={contactFormStyles.error_message}>All the inputs are mandatory</p>}
       {error && <p className={contactFormStyles.error_message}>Something's wrong on our end</p>}
-      {emailStatus && (
-        <p className={emailStatus.type === 'success' ? contactFormStyles.success_message : contactFormStyles.warning_message}>
-          {emailStatus.message}
-        </p>
-      )}
       <form action="" className={contactFormStyles.contact_form}>
         {open && <><input type="hidden" name="interest" id='interest' value={interest} />
         </>}
