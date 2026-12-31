@@ -3,17 +3,16 @@
  * Common email functionality for the FlairMinds website
  * 
  * Emails from Contact Us page -> sales@flairminds.com
- * Emails from Careers page -> hr@flairminds.com
  */
 
 import emailjs from '@emailjs/browser';
 
 // EmailJS Configuration from environment variables
 const EMAILJS_CONFIG = {
-    serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_c8u0j56',
-    contactTemplateId: import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID || 'template_00oj8b7',
-    careerTemplateId: import.meta.env.VITE_EMAILJS_CAREER_TEMPLATE_ID || 'template_6na76aj',
-    publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'ZJYs0GjSODwde8Ajd',
+    serviceId: import.meta.env.VITE_EMAILJS_SERVICE_ID || 'service_o7g4itc',
+    contactTemplateId: import.meta.env.VITE_EMAILJS_CONTACT_TEMPLATE_ID || 'template_pyeih5y',
+    gccTemplateId: import.meta.env.VITE_EMAILJS_GCC_TEMPLATE_ID || 'template_uasit79',
+    publicKey: import.meta.env.VITE_EMAILJS_PUBLIC_KEY || 'NiwbMox6qLXoTDdhl',
 };
 
 /**
@@ -79,81 +78,21 @@ export const sendContactEmail = async (formData) => {
 };
 
 /**
- * Send career/job application email to hr@flairminds.com
- * @param {Object} formData - Career application form data
- * @param {string} formData.name - Applicant's full name
- * @param {string} formData.email - Applicant's email address
- * @param {string} formData.phone - Applicant's phone number
- * @param {string} formData.position - Position applying for
- * @param {string} [formData.experience] - Years of experience
- * @param {string} [formData.resumeLink] - Link to resume (Google Drive, LinkedIn, etc.)
- * @param {string} [formData.coverLetter] - Brief cover letter or message
- * @returns {Promise<{success: boolean, message: string}>}
- */
-export const sendCareerEmail = async (formData) => {
-    try {
-        if (!EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.careerTemplateId) {
-            console.error('[EmailJS] Career email configuration missing');
-            return {
-                success: false,
-                message: 'Email configuration error. Please try again later.',
-            };
-        }
-
-        const templateParams = {
-            from_name: formData.name,
-            from_email: formData.email,
-            contact_number: formData.phone,
-            position: formData.position,
-            experience: formData.experience,
-            resume_link: formData.resumeLink,
-            cover_letter: formData.coverLetter
-        };
-
-        const response = await emailjs.send(
-            EMAILJS_CONFIG.serviceId,
-            EMAILJS_CONFIG.careerTemplateId,
-            templateParams
-        );
-
-        console.log('[EmailJS] Career email sent successfully:', response);
-        return {
-            success: true,
-            message: 'Your application has been submitted successfully! Our HR team will review it shortly.',
-        };
-    } catch (error) {
-        console.error('[EmailJS] Failed to send career email:', error);
-        return {
-            success: false,
-            message: 'Failed to submit application. Please try again or email us directly at hr@flairminds.com',
-        };
-    }
-};
-
-/**
- * Send GCC Offering enquiry to hr@flairminds.com
- * Uses the HR (career) EmailJS template until a dedicated GCC template exists
- * (set VITE_EMAILJS_GCC_TEMPLATE_ID to switch; then params below can be renamed).
+ * Send GCC Offering enquiry to hr@flairminds.com using the dedicated GCC EmailJS template
+ * (template params: from_name, from_email, company, industry, message).
  * @param {Object} formData - { name, email, company, industry, message }
  * @returns {Promise<{success: boolean, message: string}>}
  */
 export const sendGccEmail = async (formData) => {
-    const templateId = import.meta.env.VITE_EMAILJS_GCC_TEMPLATE_ID || EMAILJS_CONFIG.careerTemplateId;
     try {
-        if (!EMAILJS_CONFIG.serviceId || !templateId) {
+        if (!EMAILJS_CONFIG.serviceId || !EMAILJS_CONFIG.gccTemplateId) {
             console.error('[EmailJS] GCC email configuration missing');
             return { success: false, message: 'Email configuration error. Please try again later.' };
         }
 
-        await emailjs.send(EMAILJS_CONFIG.serviceId, templateId, {
+        await emailjs.send(EMAILJS_CONFIG.serviceId, EMAILJS_CONFIG.gccTemplateId, {
             from_name: formData.name,
             from_email: formData.email,
-            contact_number: 'N/A',
-            position: `GCC Offering enquiry - ${formData.industry}`,
-            experience: formData.company || '-',
-            resume_link: '-',
-            cover_letter: formData.message || 'No message provided',
-            // Fields for a dedicated GCC template
             company: formData.company || '-',
             industry: formData.industry,
             message: formData.message || 'No message provided',
@@ -211,7 +150,6 @@ export const sendCustomEmail = async (templateId, templateParams) => {
 export default {
     initEmailJS,
     sendContactEmail,
-    sendCareerEmail,
     sendGccEmail,
     sendCustomEmail,
 };
