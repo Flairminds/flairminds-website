@@ -11,8 +11,8 @@ const Navbar = React.memo(({ scrolled }) => {
   const [openDropdown, setOpenDropdown] = useState(null);
   const navigate = useNavigate();
 
-  // Detect light background pages
-  const isLightBg = ['/blogs', '/store', '/contact', '/supply-chain-orchestration', '/industrial-building-automation', '/bfsi-technology-solutions', '/gcc-offering', '/health-tech'].includes(location.pathname) || location.pathname.startsWith('/case-study') || location.pathname.startsWith('/services') || ['/blogs/analytics-to-ai', '/blogs/frontend-bugs-hard-to-debug'].includes(location.pathname);
+  // Use the same floating light-glass navbar on every page for consistency
+  const isLightBg = true;
 
   useEffect(() => {
     setUser(document.cookie.includes("auth=true"));
@@ -74,14 +74,14 @@ const Navbar = React.memo(({ scrolled }) => {
   }, [location.pathname]);
 
   return (
-    <nav className={`${navbarStyles.navbarWrapper} ${scrolled ? navbarStyles.scrolled : ""} ${isLightBg && !scrolled ? navbarStyles.lightBg : ""} ${activeNavbar ? navbarStyles.navOpened : ""}`}>
+    <nav className={`${navbarStyles.navbarWrapper} ${scrolled ? navbarStyles.scrolled : ""} ${isLightBg || scrolled ? navbarStyles.lightBg : ""} ${activeNavbar ? navbarStyles.navOpened : ""}`}>
       <div className={navbarStyles.navbarContainer}>
         {/* Logo Section */}
         <div className={navbarStyles.logoWrapper}>
           <a href="/" onClick={(e) => { e.preventDefault(); handleNavLinkClick('/'); }} style={{ textDecoration: "none" }}>
             <div className={navbarStyles.crystalLogo}>
               <img src={logo} alt="FlairMinds Logo" className={navbarStyles.navLogo} />
-              <div className={navbarStyles.logoName}>FlairMinds</div>
+              <div className={navbarStyles.logoName}>Flair<b>Minds</b></div>
             </div>
           </a>
         </div>
@@ -131,6 +131,10 @@ const Navbar = React.memo(({ scrolled }) => {
             </li>
           )}
         </ul>
+
+        <button type="button" className={navbarStyles.ctaBtn} onClick={() => (location.pathname === '/' ? window.dispatchEvent(new Event('fm:open-booking')) : handleNavLinkClick('/contact'))}>
+          Book a free consultation
+        </button>
 
         {/* Action Button (Optional/Modern) */}
         {/* <div className={navbarStyles.navActions}>
